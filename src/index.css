@@ -1,0 +1,85 @@
+@import 'tailwindcss';
+@import '@fontsource/saira-stencil-one';
+@import '@fontsource-variable/atkinson-hyperlegible-next';
+
+/*
+ * „Schließfachwand“: grey-blue enamel, brass keyholes, stencilled letters. A door that stands open
+ * holds something that is in no backup yet; when it is saved, it closes. Nothing else is decoration.
+ */
+@theme inline {
+  --color-wall: var(--wall);
+  --color-door: var(--door);
+  --color-edge: var(--edge);
+  --color-hole: var(--hole);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-brass: var(--brass);
+  --color-act: var(--act);
+  --color-on-act: var(--on-act);
+  --font-stencil: 'Saira Stencil One', 'Atkinson Hyperlegible Next Variable', sans-serif;
+  --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+}
+:root {
+  color-scheme: light;
+  --wall: #c9d4da;
+  --door: #e4ebee;
+  --edge: #52666f;
+  --hole: #1c2a32;
+  --ink: #14212a;
+  --muted: #33464f;
+  --brass: #d9a441;
+  --act: #14212a;
+  --on-act: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --wall: #131d24;
+    --door: #2b3d48;
+    --edge: #7d949f;
+    --hole: #060b0e;
+    --ink: #edf3f5;
+    --muted: #b9c8cf;
+    --brass: #e0b053;
+    --act: #e0b053;
+    --on-act: #14212a;
+  }
+}
+html {
+  background: var(--wall);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  margin: 0;
+}
+:focus-visible {
+  outline: 3px solid var(--brass);
+  outline-offset: 2px;
+}
+
+/* The door turns on its left hinge. */
+.door {
+  transform-origin: 0 50%;
+  transform: perspective(560px) rotateY(0deg);
+  transition: transform 420ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.door[data-open='true'] {
+  transform: perspective(560px) rotateY(-62deg);
+}
+/* The key: upright while open, turned once the door is locked. */
+.key {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transition: transform 200ms ease-out 380ms;
+}
+.door[data-open='false'] .key {
+  transform: rotate(90deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .door,
+  .key {
+    transition: none;
+  }
+}
