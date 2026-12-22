@@ -70,6 +70,10 @@ export async function confirmSaved(p: Prepared): Promise<void> {
   await Promise.all(p.boxes.filter((b) => b.print).map((b) => b.app.mark?.(p.at).catch((e) => console.warn(b.app.name, e))));
 }
 
+/** A reminder, nothing more: something is new and the last file is a month old. */
+export const isDue = (boxes: readonly Box[], at: number | undefined, now = new Date()): boolean =>
+  at !== undefined && now.getTime() - at > 30 * 86_400_000 && boxes.some((b) => b.status === 'open');
+
 const dayStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 
 /** „heute“, „gestern“, „vor 5 Tagen“, from two weeks on the date. */

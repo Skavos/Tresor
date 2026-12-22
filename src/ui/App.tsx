@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { APP_NAME } from '../config';
 import { APPS } from '../core/apps';
-import { ago, confirmSaved, loadState, prepare, type Prepared } from '../core/backup';
-import { handOver } from '../core/handover';
+import { ago, confirmSaved, isDue, loadState, prepare, type Prepared } from '../core/backup';
+import { download } from '../core/handover';
 import { Locker } from './Locker';
 
 export function App() {
@@ -12,7 +12,7 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const run = useRef(0);
 
-  /** Built before the tap: the share sheet only opens right after one, and reading images can take a while. */
+  /** Built before the tap: a download has to start right after one, and reading images can take a while. */
   const refresh = useCallback(async () => {
     const mine = ++run.current;
     const next = await prepare();
@@ -28,15 +28,14 @@ export function App() {
     return () => document.removeEventListener('visibilitychange', visible);
   }, [refresh]);
 
-  const save = async (how: 'share' | 'download') => {
+  const save = async () => {
     if (!prepared?.json) return;
     setBusy(true);
     setMessage('');
     try {
-      const outcome = await handOver(prepared.json, prepared.at, how);
-      if (outcome === 'cancelled') return;
+      download(prepared.json, prepared.at);
       await confirmSaved(prepared);
-      setMessage(outcome === 'shared' ? 'Weitergegeben. Schau kurz nach, ob die Datei angekommen ist.' : 'Liegt in „Downloads“. Kopiere sie noch an einen zweiten Ort, falls das Handy verloren geht.');
+      setMessage('Kopier die Datei noch in Drive oder Nextcloud, falls das Handy verloren geht.');
       await refresh();
     } catch (e) {
       console.warn(e);
@@ -58,7 +57,7 @@ export function App() {
         <p className="font-bold">{APP_NAME}</p>
         <h1 className="mt-1 font-stencil text-[min(2.5rem,11vw)] leading-[1.1] hyphens-auto break-words" aria-live="polite">{title}</h1>
         <p className="mt-2 text-muted">
-          {!prepared ? 'Die Fächer werden gelesen.' : !found.length ? `Öffne ${APP_NAME} in dem Browser, mit dem du deine Apps installiert hast.` : state.at ? `Letzte Sicherung ${ago(state.at)}` : 'Noch keine Sicherung'}
+          {!prepared ? 'Die Fächer werden gelesen.' : !found.length ? `Öffne ${APP_NAME} in dem Browser, mit dem du deine Apps installiert hast.` : state.at ? `Letzte Sicherung ${ago(state.at)}${isDue(boxes, state.at) ? '. Zeit für eine neue.' : ''}` : 'Noch keine Sicherung'}
         </p>
       </header>
 
@@ -94,11 +93,8 @@ export function App() {
 
       <footer className="bottom-0 -mx-5 [@media(min-height:26rem)]:sticky border-t-2 border-edge bg-wall px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
         <p role="status" className={message ? 'mb-3' : ''}>{message}</p>
-        <button type="button" disabled={!prepared?.json || busy} onClick={() => void save('share')} className="flex min-h-14 w-full items-center justify-center rounded-[3px] bg-act px-5 text-lg font-bold text-on-act active:opacity-85 disabled:opacity-50">
+        <button type="button" disabled={!prepared?.json || busy} onClick={() => void save()} className="flex min-h-14 w-full items-center justify-center rounded-[3px] bg-act px-5 text-lg font-bold text-on-act active:opacity-85 disabled:opacity-50">
           Alles sichern
-        </button>
-        <button type="button" disabled={!prepared?.json || busy} onClick={() => void save('download')} className="mt-1 flex min-h-12 w-full items-center justify-center font-bold disabled:opacity-50">
-          Nur aufs Handy laden
         </button>
       </footer>
     </div>

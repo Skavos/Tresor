@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { IDBFactory } from 'fake-indexeddb';
 import { beforeEach, describe, expect, it } from 'vitest';
 import css from '../../index.css?raw';
-import { ago, confirmSaved, loadState, prepare } from '../backup';
+import { ago, confirmSaved, isDue, loadState, prepare, type Box } from '../backup';
 
 const memory = new Map<string, string>();
 globalThis.localStorage = {
@@ -108,6 +108,18 @@ it('ago', () => {
   expect(ago(new Date(2026, 11, 21, 23).getTime(), now)).toBe('gestern');
   expect(ago(new Date(2026, 11, 17).getTime(), now)).toBe('vor 5 Tagen');
   expect(ago(new Date(2026, 10, 1).getTime(), now)).toBe('am 1. November 2026');
+});
+
+describe('isDue', () => {
+  it('reminds after 30 days, but only if there is something new and a file before', () => {
+    const now = new Date(2026, 11, 22);
+    const box = (status: Box['status']) => [{ status } as Box];
+    const days = (n: number) => now.getTime() - n * 86_400_000;
+    expect(isDue(box('open'), days(31), now)).toBe(true);
+    expect(isDue(box('open'), days(29), now)).toBe(false);
+    expect(isDue(box('saved'), days(31), now)).toBe(false);
+    expect(isDue(box('open'), undefined, now)).toBe(false);
+  });
 });
 
 describe('Kontraste', () => {
