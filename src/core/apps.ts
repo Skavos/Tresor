@@ -73,7 +73,7 @@ const kilo: AppDef = {
   id: 'kilo',
   name: 'Kilo',
   path: '/kilo/',
-  restore: 'Einstellungen, Deine Daten',
+  restore: 'Einstellungen, Sicherung',
   async read(now) {
     const t = await readAll('kilo-strength-db', ['exercises', 'gymProfiles', 'plans', 'planDays', 'workoutSessions', 'setLogs', 'settings']);
     if (!t) return null;

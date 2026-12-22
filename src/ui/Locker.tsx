@@ -37,7 +37,7 @@ export function Locker({ box, number, isNew, delay }: { box: Box; number: number
       </div>
       <h2 className="mt-2 text-lg font-bold leading-tight">{app.name}</h2>
       {summary && <p className="text-[0.9375rem] leading-snug text-muted tabular-nums">{summary}</p>}
-      <p className={`text-[0.9375rem] leading-snug ${open ? 'font-bold' : 'text-muted'}`}>{open && isNew ? 'Neues seit der letzten' : STATUS[status]}</p>
+      <p className={`text-[0.9375rem] leading-snug ${open ? 'font-bold' : 'text-muted'}`}>{open && isNew ? 'Neues zu sichern' : STATUS[status]}</p>
     </li>
   );
 }
