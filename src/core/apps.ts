@@ -79,8 +79,9 @@ const kilo: AppDef = {
     if (!t) return null;
     const { settings, ...content } = t;
     const done = (t.workoutSessions as Row[]).filter((s) => s.completedAt && !s.isDeleted).length;
-    return { data: { schemaVersion: 1, exportedAt: now.toISOString(), ...content, settings }, summary: count(done, 'Einheit', 'Einheiten'), content };
+    return { data: { schemaVersion: 1, exportedAt: now.toISOString(), ...content, settings: (settings as Row[]).map((s) => ({ ...s, lastBackupAt: now.toISOString() })) }, summary: count(done, 'Einheit', 'Einheiten'), content };
   },
+  mark: (now) => patchRow('kilo-strength-db', 'settings', 'default', { lastBackupAt: now.toISOString() }),
 };
 
 const recall: AppDef = {
