@@ -18,4 +18,4 @@ Sicherungs-App (PWA, GitHub Pages) für die eigenen Web-Apps eines Nutzers. UI d
 ## Technik
 Vite, React, TypeScript strict, Tailwind 4, Vitest. IndexedDB direkt, ohne Dexie, damit kein Schema angelegt wird. Vor jedem Commit: `npm test`, `npm run build`.
 
-Die Datei: `{ format: 'tresor-sicherung', version: 1, exportedAt, apps: { klarheit, kilo, recall, dagobert } }`, jeder Teil im eigenen Format der App.
+Die Datei: `{ format: 'tresor-sicherung', version: 1, exportedAt, apps: { klarheit, kilo, recall, dagobert, bjj } }`, jeder Teil im eigenen Format der App.

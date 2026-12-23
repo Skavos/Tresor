@@ -1,6 +1,6 @@
 # Tresor
 
-Eine Sicherung für alle eigenen Web-Apps: Klarheit, Kilo, Recall und Dagobert. Ein Tipp, eine Datei.
+Eine Sicherung für alle eigenen Web-Apps: Klarheit, Kilo, Recall, Dagobert und die BJJ-App. Ein Tipp, eine Datei.
 
 Die Apps speichern nur auf dem Handy, im Browser unter `skavos.github.io`. Tresor liegt unter derselben Adresse und darf ihre Daten deshalb lesen. **Er muss im selben Browser geöffnet oder installiert werden wie die anderen Apps.** Eine Android-App käme an diese Daten nicht heran.
 

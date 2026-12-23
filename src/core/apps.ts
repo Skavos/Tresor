@@ -4,7 +4,7 @@ import { patchRow, readAll } from './idb';
  * The apps Tresor knows. `read` returns exactly what the app's own „Sicherung speichern“ would
  * write, so the app itself can load it again. Nothing is ever restored from here.
  */
-export type AppId = 'klarheit' | 'kilo' | 'recall' | 'dagobert';
+export type AppId = 'klarheit' | 'kilo' | 'recall' | 'dagobert' | 'bjj';
 
 export interface Snapshot {
   /** The app's own backup format. */
@@ -127,4 +127,23 @@ const dagobert: AppDef = {
   mark: (now) => patchRow('dagobert', 'settings', 'main', { lastBackupAt: now.getTime() }),
 };
 
-export const APPS: readonly AppDef[] = [klarheit, kilo, recall, dagobert];
+const bjj: AppDef = {
+  id: 'bjj',
+  name: 'BJJ',
+  path: '/bjj/',
+  restore: 'Einstellungen, Sicherung',
+  async read(now) {
+    const t = await readAll('bjj', ['trainings', 'focuses', 'answers', 'settings']);
+    if (!t) return null;
+    // Without the settings: a half-written entry or a date is nothing new to save.
+    const { settings, ...content } = t;
+    return {
+      data: { format: 'bjj-backup', version: 1, exportedAt: now.toISOString(), data: { ...content, settings: [{ ...(settings as Row[])[0], id: 'main', lastBackupAt: now.getTime() }] } },
+      summary: count(t.trainings!.length, 'Training', 'Trainings'),
+      content,
+    };
+  },
+  mark: (now) => patchRow('bjj', 'settings', 'main', { lastBackupAt: now.getTime() }),
+};
+
+export const APPS: readonly AppDef[] = [klarheit, kilo, recall, dagobert, bjj];

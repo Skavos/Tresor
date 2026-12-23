@@ -45,6 +45,8 @@ const recall = (extra: Record<string, [string, object[]]> = {}) =>
   });
 const dagobert = () =>
   seed('dagobert', { accounts: ['id', []], categories: ['id', []], txs: ['id', [{ id: 't', cents: 5 }]], recurring: ['id', []], wishes: ['id', []], settings: ['id', [{ id: 'main', weeklyLimitCents: 100 }]] });
+const bjj = () =>
+  seed('bjj', { trainings: ['id', [{ id: 't', day: '2026-12-22', createdAt: 1, stuck: ['side-u'] }]], focuses: ['id', []], answers: ['id', []], settings: ['id', [{ id: 'main', backupQuietUntil: 5 }]] });
 const klarheit = () =>
   memory.set('klarheit_gtd_v2', JSON.stringify({ version: 2, tasks: [{ id: 'a', title: 'A', status: 'next' }, { id: 'b', title: 'B', status: 'done' }], events: [], settings: { nextcloud: { username: 'ich', password: 'geheim' } } }));
 
@@ -54,7 +56,7 @@ describe('prepare', () => {
   it('never creates a database for an app that was not used here', async () => {
     const p = await prepare();
     expect(p.json).toBeNull();
-    expect(Object.values(status(p))).toEqual(['missing', 'missing', 'missing', 'missing']);
+    expect(Object.values(status(p))).toEqual(['missing', 'missing', 'missing', 'missing', 'missing']);
     expect(await indexedDB.databases()).toEqual([]);
   });
 
@@ -62,16 +64,19 @@ describe('prepare', () => {
     klarheit();
     await recall();
     await dagobert();
+    await bjj();
     const p = await prepare(new Date('2026-12-22T10:00:00Z'));
     expect(p.json).not.toContain('geheim');
     const file = JSON.parse(p.json!);
-    expect(file).toMatchObject({ format: 'tresor-sicherung', version: 1, apps: { recall: { format: 'engram-backup', version: 2 }, dagobert: { format: 'dagobert-backup', version: 1 } } });
-    expect(Object.keys(file.apps)).toEqual(['klarheit', 'recall', 'dagobert']);
+    expect(file).toMatchObject({ format: 'tresor-sicherung', version: 1, apps: { recall: { format: 'engram-backup', version: 2 }, dagobert: { format: 'dagobert-backup', version: 1 }, bjj: { format: 'bjj-backup', version: 1 } } });
+    expect(Object.keys(file.apps)).toEqual(['klarheit', 'recall', 'dagobert', 'bjj']);
     expect(file.apps.recall.settings).toEqual({ dailyMinutes: 20, studyCue: 'Bahn', lastBackupAt: '2026-12-22T10:00:00.000Z' });
     expect(file.apps.recall.media).toEqual([{ name: 'b.png', type: 'image/png', data: 'AQID' }]);
     expect(file.apps.recall.reviewLogs).toEqual([{ cardId: 'c' }]);
     expect(file.apps.dagobert.data.txs).toEqual([{ id: 't', cents: 5 }]);
+    expect(file.apps.bjj.data).toEqual({ trainings: [{ id: 't', day: '2026-12-22', createdAt: 1, stuck: ['side-u'] }], focuses: [], answers: [], settings: [{ id: 'main', backupQuietUntil: 5, lastBackupAt: Date.UTC(2026, 11, 22, 10) }] });
     expect(p.boxes[0]!.summary).toBe('1 offene Aufgabe');
+    expect(p.boxes[4]!.summary).toBe('1 Training');
   });
 
   it('refuses an app that has data it does not know, and saves the others', async () => {
@@ -88,10 +93,12 @@ describe('confirmSaved', () => {
     klarheit();
     await recall();
     await dagobert();
+    await bjj();
     const p = await prepare();
     await confirmSaved(p);
     expect(loadState().at).toBe(p.at.getTime());
-    expect(status(await prepare())).toEqual({ klarheit: 'saved', kilo: 'missing', recall: 'saved', dagobert: 'saved' });
+    expect(status(await prepare())).toEqual({ klarheit: 'saved', kilo: 'missing', recall: 'saved', dagobert: 'saved', bjj: 'saved' });
+    expect(await read('bjj', 'settings', 'main')).toEqual({ id: 'main', backupQuietUntil: 5, lastBackupAt: p.at.getTime() });
     expect(await read('engram', 'settings', 'settings')).toMatchObject({ geminiApiKey: 'geheim', lastBackupAt: p.at });
     expect(await read('dagobert', 'settings', 'main')).toMatchObject({ weeklyLimitCents: 100, lastBackupAt: p.at.getTime() });
     const k = JSON.parse(memory.get('klarheit_gtd_v2')!);
